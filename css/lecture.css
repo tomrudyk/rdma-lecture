@@ -210,12 +210,13 @@ table.t tr:last-child td { border-bottom: 0; }
 .lsteps li.sig.on::before { background: var(--signal); }
 
 /* chain */
-.chain { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; counter-reset: c; margin: 0 0 1rem; padding: 0; list-style: none; }
-.chain li { counter-increment: c; position: relative; padding: .6rem .7rem .7rem; border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: var(--radius-s); background: var(--card); font-size: .98rem; line-height: 1.35; }
-.chain li::before { content: counter(c); display: block; font-family: var(--serif); font-size: 1.5rem; font-weight: 700; color: var(--ink); }
-.chain li b { display: block; margin-bottom: .2rem; }
+.chain { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; counter-reset: c; margin: 0 0 1.6rem; padding: 0; list-style: none; }
+.chain li { counter-increment: c; position: relative; padding: 1rem 1.2rem 1.1rem; border: 1px solid var(--line); border-top: 5px solid var(--ink); border-radius: var(--radius-m); background: var(--card); font-size: 1.1rem; line-height: 1.35; color: var(--muted); }
+.chain li::before { content: counter(c); display: block; font-family: var(--serif); font-size: 2.2rem; line-height: 1; font-weight: 700; color: var(--ink); margin-bottom: .3rem; }
+.chain li b { display: block; margin-bottom: .35rem; font-family: var(--serif); font-size: 1.3rem; line-height: 1.25; }
 .chain li.hl { border-top-color: var(--signal); background: var(--signal-soft); }
 @media (max-width: 70rem) { .chain { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .chain { grid-template-columns: 1fr; } }
 
 /* cover */
 .cover { padding: 3rem 0 1rem; }
@@ -245,3 +246,12 @@ table.t tr:last-child td { border-bottom: 0; }
 .drawer button.item.is-skipped { opacity: .45; text-decoration: line-through; }
 
 @media print { .top, .controls, .drawer { display: none; } .stage { padding: 0; } }
+
+/* ---------- presentation points and source line ---------- */
+.points { display: grid; gap: 1rem; margin: 0 0 1.2rem; }
+.points.row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 62rem) { .points.row { grid-template-columns: 1fr; } }
+.point { padding: 1rem 1.3rem; border: 1px solid var(--line); border-left: 6px solid var(--ink); border-radius: var(--radius-m); background: var(--card); font-size: 1.4rem; line-height: 1.35; color: var(--ink); }
+.points.row .point { font-size: 1.15rem; }
+h2.sub { margin: .4rem 0 .7rem; font-family: var(--serif); font-size: 1.3rem; color: var(--ink); }
+.source { margin: 1.6rem 0 0; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted); }

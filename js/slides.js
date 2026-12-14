@@ -5,7 +5,7 @@
   // so the widget is cleaned up when the lecturer leaves the slide. `long: true` slides are skipped in the short version.
   var UI = root.UI || require('./ui.js');
   var W = root.Widgets || require('./widgets.js');
-  var h = UI.h, t = UI.t, p = UI.p, pts = UI.pts, quote = UI.quote, fig = UI.fig, ask = UI.ask, say = UI.say, cols = UI.cols, table = UI.table, card = UI.card, link = UI.link;
+  var h = UI.h, t = UI.t, p = UI.p, pts = UI.pts, quote = UI.quote, fig = UI.fig, ask = UI.ask, points = UI.points, source = UI.source, say = UI.say, cols = UI.cols, table = UI.table, card = UI.card, link = UI.link;
 
   var BLOCKS = [
     { id: 'hook',  label: 'Hook',                         minutes: 5 },
@@ -29,12 +29,12 @@
   function widget(ctx, w) { ctx.own(w); return w.el; }
 
   var CHAIN = [
-    ['Lossy vs lossless is a design choice, not a quality grade.', 'Lossy networks drop and let the endpoint recover. Lossless networks hold packets back hop by hop. RDMA NICs chose lossless because it keeps the hardware transport simple.'],
-    ['InfiniBand is lossless by construction; Ethernet is lossless by reaction.', 'IB uses credits (send only what the next hop has room for). Ethernet uses PFC (send until told to PAUSE).'],
-    ['The stack picture explains everything.', 'Kernel TCP on the CPU, native IB, and RoCEv2 differ in where the transport runs and what sits under it. RoCEv2 keeps the IB transport and swaps the lower layers for UDP/IP/Ethernet.'],
-    ['PFC is necessary but harmful.', 'It is per port and priority, not per flow: unfairness, victim flows, congestion spreading, and (paper 2) deadlock.'],
-    ['DCQCN is DCTCP’s idea moved into the NIC.', 'ECN marks at the switch, a CNP from the receiver, a DCTCP-style rate cut and a QCN-style recovery at the sender. ECN must fire before PFC.'],
-    ['DCQCN is the deployed baseline, not the research frontier.', 'It still runs Azure’s RDMA, but AI training clusters and new standards are moving to richer signals, multipath and loss-tolerant transports.'],
+    ['Lossy vs lossless is a design choice, not a quality grade.', 'Drop and recover, or hold back hop by hop.'],
+    ['InfiniBand is lossless by construction; Ethernet by reaction.', 'Credits versus PFC PAUSE.'],
+    ['The stack picture explains everything.', 'Where the transport runs, and what sits under it.'],
+    ['PFC is necessary but harmful.', 'Unfair, spreads congestion, can deadlock.'],
+    ['DCQCN is DCTCP’s idea moved into the NIC.', 'ECN must fire before PFC.'],
+    ['DCQCN is the deployed baseline, not the frontier.', 'Newer schemes refine it.'],
   ];
   function chainList(hl) {
     return h('ol', { class: 'chain' }, CHAIN.map(function (c, i) { return h('li', { class: hl && hl.indexOf(i + 1) >= 0 ? 'hl' : '' }, h('b', null, c[0]), c[1]); }));
@@ -56,26 +56,26 @@
     return h('div', null,
       cols('wide-left',
         h('div', null,
-          pts([
-            '**ACM SIGCOMM Test of Time award**, listed for 2025. The award goes to papers 10 to 12 years old that are still a useful contribution.',
-            'About **70%** of Azure traffic was RDMA in February 2023 (Haggai’s slide 3, from the NSDI 2023 paper), and about **85%** by November 2025 (Azure blog, January 2026).',
-            'This is not a lab idea. It is the transport under cloud storage.',
+          points([
+            '**ACM SIGCOMM Test of Time award**, listed for 2025. It goes to papers 10 to 12 years old that are still useful.',
+            'About **70%** of Azure traffic was RDMA in February 2023, and about **85%** by November 2025.',
+            'Not a lab idea: it is the transport under cloud storage.',
           ]),
-          ask('Who has seen a dropped packet hurt an application?', null, { label: 'Poll' }),
-          say('By the end you will be able to explain one chain, from “RDMA saves CPU” to “DCQCN fires before PFC”.')),
-        fig('hg03', { note: 'RDMA share of Azure traffic, February 2023.' })));
+          ask('Who has seen a dropped packet hurt an application?')),
+        fig('hg03', { note: 'RDMA share of Azure traffic, February 2023.' })),
+      source('ACM SIGCOMM Test of Time award page; Haggai Eran’s DCQCN presentation (NVIDIA), slide 3, from the NSDI 2023 paper; Azure blog, January 2026.'));
   });
 
   S('hook', 'chain', 'The chain this lecture builds', 'Hook · the goals on one slide', function () {
     return h('div', null,
       UI.lead('Six takeaways. Each block lands one of them.'),
       chainList(),
-      card('What the prep already covered, so we build on it', pts([
-        'What RDMA is; the TCP vs RDMA CPU and latency numbers.',
-        'PAUSE/RESUME, per-port PAUSE, head-of-line blocking on the victim-flow topology.',
+      h('h2', { class: 'sub' }, 'Already covered in the prep'),
+      points([
+        'What RDMA is, and the TCP vs RDMA CPU and latency numbers.',
+        'PAUSE/RESUME, per-port PAUSE and head-of-line blocking.',
         'The warning-level game and the deadlock ring.',
-        '**Open each block with a one-minute check on the prep step, then go deeper.**',
-      ]), 'blue'));
+      ], 'row'));
   });
 
   /* ======================== BLOCK 1: LOSSY VS LOSSLESS ======================== */

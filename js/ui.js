@@ -91,12 +91,12 @@
       h('figcaption', null, h('span', { class: 'qtag' }, f.kind === 'slide' ? 'Slide' : 'Figure'), h('cite', null, f.cite)));
   }
 
-  // Ask the class: the question is always visible; the answer only after the button.
+  // Question box: the question is always visible; the answer only after the button.
   //   ask('Why?', 'Because...', {label: 'Poll', btn: 'Show answer'})
   function ask(q, a, opts) {
     opts = opts || {};
-    var box = h('aside', { class: 'ask', 'aria-label': 'Ask the class' });
-    box.appendChild(h('p', { class: 'ask-label' }, opts.label || 'Ask the class'));
+    var box = h('aside', { class: 'ask', 'aria-label': 'Question' });
+    box.appendChild(h('p', { class: 'ask-label' }, 'Question:'));
     box.appendChild(h('p', { class: 'ask-q' }, t(q)));
     if (a != null) {
       var ans = h('div', { class: 'ask-a', role: 'status' }, typeof a === 'string' ? t(a) : a);
@@ -112,6 +112,13 @@
     }
     return box;
   }
+
+  // Presentation-style points: one short statement per box, with space between boxes.
+  function points(list, cls) {
+    return h('div', { class: 'points' + (cls ? ' ' + cls : '') }, list.map(function (s) { return h('div', { class: 'point' }, t(s)); }));
+  }
+  // Source line at the foot of a slide
+  function source(text) { return h('p', { class: 'source' }, h('b', null, 'Source: '), text); }
 
   function cols(kind) {
     var kids = Array.prototype.slice.call(arguments, 1);
@@ -129,7 +136,7 @@
   }
 
   var UI = { set: set, h: h, t: t, p: p, pts: pts, lead: lead, say: say, card: card, table: table, tag: tag, link: link,
-    quote: quote, fig: fig, ask: ask, cols: cols, zoom: zoom, ticker: ticker };
+    points: points, source: source, quote: quote, fig: fig, ask: ask, cols: cols, zoom: zoom, ticker: ticker };
   root.UI = UI;
   if (typeof module !== 'undefined' && module.exports) module.exports = UI;
 })(typeof window !== 'undefined' ? window : globalThis);

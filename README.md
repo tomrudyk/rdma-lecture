@@ -19,7 +19,7 @@ then visit http://localhost:8000. No build step, no external scripts, works offl
 
 - **Next / Back** or the arrow keys. **G** (or the Slides button) opens the full slide list.
 - The top bar shows the block, its planned minutes (0-5 hook, 5-12 lossy vs lossless, 12-22 PFC, 22-30 InfiniBand, 30-38 stacks, 38-53 DCQCN, 53-62 results, 62-68 today, 68-70 wrap) and a timer that turns orange when you run past the block's planned end.
-- **Ask the class** boxes: the question is always visible, the answer sits behind a button.
+- **Question:** boxes: the question is always visible, the answer sits behind a button.
 - **Short version** skips the optional deadlock bridge and the InfiniBand transport slide (Block 3 shrinks to 4 minutes). The plan says this fits 50 minutes; the arithmetic gives 66, and the button shows the real number.
 - Click any quote or figure to enlarge it.
 
