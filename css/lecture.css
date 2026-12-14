@@ -259,3 +259,10 @@ h2.sub { margin: .4rem 0 .7rem; font-family: var(--serif); font-size: 1.3rem; co
 .cols .point, .card .point { font-size: 1.15rem; padding: .7rem 1rem; }
 .card .points { gap: .6rem; margin-bottom: .4rem; }
 .card .point { background: var(--paper); }
+
+.stacks .layer.pkt { border-color: var(--ink); background: var(--mist-2); font-weight: 700; color: var(--ink); box-shadow: 0 0 0 3px var(--blue-soft); }
+.stacks .layer.cpu.pkt { border-color: var(--signal); background: var(--signal-soft); box-shadow: 0 0 0 3px var(--signal-soft); }
+.tally { margin: .2rem 0 0; font-size: 1rem; color: var(--muted); font-weight: 600; }
+.formula { padding: 1rem 1.4rem; border: 2px solid var(--blue); border-radius: var(--radius-m); background: var(--blue-soft); margin: 0 0 1rem; }
+.formula h3 { margin: 0 0 .4rem; font-family: var(--serif); font-size: 1.15rem; color: var(--ink); }
+.formula p { margin: .25rem 0; font-family: var(--serif); font-size: 1.6rem; color: var(--ink); }

@@ -191,20 +191,48 @@
     ];
     var wrap = h('div', { class: 'widget' });
     var grid = h('div', { class: 'stacks' });
+    var layersByCol = [];
     cols.forEach(function (c) {
-      var s = h('div', { class: 'stack' }, h('h3', null, c.name));
+      var s = h('div', { class: 'stack' }, h('h3', null, c.name)), mine = [];
+      layersByCol.push(mine);
       c.rows.forEach(function (r) {
         var cls = 'layer' + (r[1] ? ' ' + r[1] : '') + (r[2] ? ' ibt' : '');
-        s.appendChild(h('div', { class: cls }, r[0], r[1] ? h('span', { class: 'where ' + r[1] }, r[1] === 'cpu' ? 'RUNS ON THE CPU' : 'RUNS IN NIC / SWITCH HARDWARE') : null));
+        var lay = h('div', { class: cls }, r[0], r[1] ? h('span', { class: 'where ' + r[1] }, r[1] === 'cpu' ? 'RUNS ON THE CPU' : 'RUNS IN NIC / SWITCH HARDWARE') : null);
+        mine.push(lay); s.appendChild(lay);
       });
       grid.appendChild(s);
     });
     var b1 = btn('Highlight the IB transport', function () { var on = grid.className.indexOf('hl') < 0; grid.className = 'stacks' + (on ? ' hl' : '') + (grid.className.indexOf('show-where') >= 0 ? ' show-where' : ''); b1.setAttribute('aria-pressed', String(on)); });
     var b2 = btn('Show where each layer runs', function () { var on = grid.className.indexOf('show-where') < 0; grid.className = 'stacks' + (grid.className.indexOf('hl') >= 0 ? ' hl' : '') + (on ? ' show-where' : ''); b2.setAttribute('aria-pressed', String(on)); });
+    // Send-a-message animation: the message walks down every stack, one layer at a time
+    var msgSteps = [
+      'The application has a message to send.',
+      'TCP: a system call copies the data into the kernel (CPU). RDMA: verbs hand it straight to the NIC, no kernel.',
+      'TCP: the CPU runs TCP. RDMA: the NIC runs the IB transport.',
+      'TCP: the CPU runs IP. IB: the IB network layer. RoCEv2: UDP/IP, in hardware.',
+      'On the wire. Plain Ethernet may drop it. IB credits and RoCEv2 PFC make the link lossless.',
+    ];
+    var at = -1, tick = null;
+    var cap = h('p', { class: 'wnote' }, 'Press “Send a message”.');
+    var tally = h('p', { class: 'tally' });
+    function show() {
+      layersByCol.forEach(function (ls) { ls.forEach(function (l, k) { l.className = l.className.replace(/\s*\bpkt\b/g, ''); if (k === at) l.className += ' pkt'; }); });
+      var cpu = 0; for (var k = 0; k <= at; k++) if (layersByCol[0][k].className.indexOf('cpu') >= 0) cpu++;
+      cap.textContent = at < 0 ? 'Press “Send a message”.' : msgSteps[at];
+      tally.textContent = at < 0 ? '' : 'CPU layers used so far:  kernel TCP ' + cpu + '   ·   InfiniBand 0   ·   RoCEv2 0';
+    }
+    function stopMsg() { if (tick) { tick.stop(); tick = null; b3.textContent = 'Send a message'; } }
+    var b3 = btn('Send a message', function () {
+      if (tick) { stopMsg(); return; }
+      at = -1; show();
+      tick = UI.ticker(function () { at += 1; show(); if (at >= msgSteps.length - 1) stopMsg(); }, 1800);
+      tick.start(); b3.textContent = 'Stop';
+    }, 'primary');
     wrap.appendChild(grid);
-    wrap.appendChild(h('div', { class: 'wrow' }, b1, b2));
+    wrap.appendChild(h('div', { class: 'wrow' }, b3, b1, b2));
+    wrap.appendChild(cap); wrap.appendChild(tally);
     wrap.appendChild(h('div', { class: 'wlegend' }, h('span', null, h('i', { class: 'sw', style: 'background:var(--blue-soft);border:1px solid var(--blue)' }), 'IB transport: lives in the NIC, the layer RoCEv2 keeps')));
-    return { el: wrap, destroy: function () {} };
+    return { el: wrap, destroy: stopMsg };
   }
 
   /* ---------------- 5. one CNP through the DCQCN loop ---------------- */
