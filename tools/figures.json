@@ -1,0 +1,424 @@
+{
+ "figures": [
+  {
+   "id": "fig01",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 3,
+   "rect": [
+    52,
+    52,
+    548,
+    178
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 1, p.525",
+   "alt": "Figure 1: throughput, CPU utilization and latency of TCP and RDMA"
+  },
+  {
+   "id": "fig02",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 3,
+   "rect": [
+    52,
+    182,
+    236,
+    433
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 2, p.525",
+   "alt": "Figure 2: testbed topology"
+  },
+  {
+   "id": "fig03",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 3,
+   "rect": [
+    238,
+    180,
+    394,
+    433
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 3, p.525",
+   "alt": "Figure 3: PFC unfairness topology and per-sender throughput"
+  },
+  {
+   "id": "fig04",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 3,
+   "rect": [
+    396,
+    180,
+    566,
+    433
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 4, p.525",
+   "alt": "Figure 4: victim flow topology and median throughput"
+  },
+  {
+   "id": "fig05",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 5,
+   "rect": [
+    52,
+    49,
+    219,
+    177
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 5, p.527",
+   "alt": "Figure 5: switch packet marking algorithm"
+  },
+  {
+   "id": "fig06",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 5,
+   "rect": [
+    52,
+    175,
+    219,
+    302
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 6, p.527",
+   "alt": "Figure 6: NP state machine"
+  },
+  {
+   "id": "fig07",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 5,
+   "rect": [
+    219,
+    49,
+    566,
+    298
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 7, p.527",
+   "alt": "Figure 7: pseudocode of the RP algorithm"
+  },
+  {
+   "id": "fig08",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 6,
+   "rect": [
+    52,
+    56,
+    226,
+    192
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 8, p.528",
+   "alt": "Figure 8: throughput of individual senders with DCQCN"
+  },
+  {
+   "id": "fig09",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 6,
+   "rect": [
+    227,
+    56,
+    398,
+    197
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 9, p.528",
+   "alt": "Figure 9: median throughput of the victim flow with DCQCN"
+  },
+  {
+   "id": "fig10",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 6,
+   "rect": [
+    399,
+    56,
+    566,
+    192
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 10, p.528",
+   "alt": "Figure 10: fluid model closely matches implementation"
+  },
+  {
+   "id": "fig11",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 8,
+   "rect": [
+    52,
+    56,
+    390,
+    326
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 11, p.530",
+   "alt": "Figure 11: parameter sweeping for best convergence"
+  },
+  {
+   "id": "fig13",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 9,
+   "rect": [
+    50,
+    49,
+    390,
+    282
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 13, p.531",
+   "alt": "Figure 13: validating parameter values with testbed microbenchmarks"
+  },
+  {
+   "id": "fig14",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 9,
+   "rect": [
+    392,
+    49,
+    566,
+    150
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 14, p.531",
+   "alt": "Figure 14: DCQCN parameters used in our datacenters"
+  },
+  {
+   "id": "fig15",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 9,
+   "rect": [
+    392,
+    158,
+    566,
+    282
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 15, p.531",
+   "alt": "Figure 15: PAUSE messages with and without DCQCN"
+  },
+  {
+   "id": "fig16",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 10,
+   "rect": [
+    52,
+    55,
+    398,
+    312
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 16, p.532",
+   "alt": "Figure 16: DCQCN performance with benchmark traffic"
+  },
+  {
+   "id": "fig16a",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 10,
+   "rect": [
+    52,
+    55,
+    228,
+    170
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 16(a), p.532",
+   "alt": "Figure 16(a): median throughput of user flows"
+  },
+  {
+   "id": "fig16c",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 10,
+   "rect": [
+    52,
+    172,
+    228,
+    277
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 16(c), p.532",
+   "alt": "Figure 16(c): median throughput of incast flows"
+  },
+  {
+   "id": "fig16d",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 10,
+   "rect": [
+    229,
+    172,
+    400,
+    291
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 16(d), p.532",
+   "alt": "Figure 16(d): 10th percentile throughput of incast flows"
+  },
+  {
+   "id": "fig17",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 10,
+   "rect": [
+    400,
+    55,
+    566,
+    315
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 17, p.532",
+   "alt": "Figure 17: DCQCN handles higher user traffic without hurting performance"
+  },
+  {
+   "id": "fig18",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 11,
+   "rect": [
+    52,
+    52,
+    296,
+    176
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 18, p.533",
+   "alt": "Figure 18: 10th percentile throughput of four configurations for 8:1 incast"
+  },
+  {
+   "id": "fig19",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 11,
+   "rect": [
+    52,
+    180,
+    296,
+    290
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 19, p.533",
+   "alt": "Figure 19: queue length CDF, DCQCN vs DCTCP"
+  },
+  {
+   "id": "fig20",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 12,
+   "rect": [
+    52,
+    57,
+    380,
+    207
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 20, p.534",
+   "alt": "Figure 20: multi-bottleneck topology and throughput"
+  },
+  {
+   "id": "fig21",
+   "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+   "page": 12,
+   "rect": [
+    380,
+    57,
+    566,
+    198
+   ],
+   "cite": "Zhu et al., DCQCN, SIGCOMM 2015, Fig. 21, p.534",
+   "alt": "Figure 21: impact of packet loss rate on throughput"
+  },
+  {
+   "id": "dl1",
+   "pdf": "Deadlock_in_Datacenters.pdf",
+   "page": 1,
+   "rect": [
+    352,
+    202,
+    512,
+    274
+   ],
+   "cite": "Hu et al., Deadlocks in Datacenter Networks, HotNets 2016, Fig. 1, p.92",
+   "alt": "Deadlock paper Figure 1: PFC-induced deadlock, simple illustration"
+  },
+  {
+   "id": "dl3",
+   "pdf": "Deadlock_in_Datacenters.pdf",
+   "page": 4,
+   "rect": [
+    50,
+    52,
+    568,
+    280
+   ],
+   "cite": "Hu et al., Deadlocks in Datacenter Networks, HotNets 2016, Fig. 3, p.95",
+   "alt": "Deadlock paper Figure 3: no deadlock even though two flows create CBD"
+  },
+  {
+   "id": "dl4",
+   "pdf": "Deadlock_in_Datacenters.pdf",
+   "page": 5,
+   "rect": [
+    50,
+    52,
+    568,
+    190
+   ],
+   "cite": "Hu et al., Deadlocks in Datacenter Networks, HotNets 2016, Fig. 4, p.96",
+   "alt": "Deadlock paper Figure 4: slightly different traffic matrix leads to deadlock"
+  },
+  {
+   "id": "dl5",
+   "pdf": "Deadlock_in_Datacenters.pdf",
+   "page": 5,
+   "rect": [
+    50,
+    190,
+    568,
+    306
+   ],
+   "cite": "Hu et al., Deadlocks in Datacenter Networks, HotNets 2016, Fig. 5, p.96",
+   "alt": "Deadlock paper Figure 5: rate limiting determines whether deadlock forms"
+  }
+ ],
+ "slides": [
+  {
+   "id": "hg03",
+   "page": 3,
+   "cite": "Haggai Eran, DCQCN slides, BGU class, Dec 2025, slide 3",
+   "alt": "Azure RDMA share of traffic"
+  },
+  {
+   "id": "hg06",
+   "page": 6,
+   "cite": "Haggai Eran, DCQCN slides, slide 6",
+   "alt": "What is RDMA: TCP stack vs RDMA transport in the NIC"
+  },
+  {
+   "id": "hg07",
+   "page": 7,
+   "cite": "Haggai Eran, DCQCN slides, slide 7",
+   "alt": "RoCEv2 packet format"
+  },
+  {
+   "id": "hg08",
+   "page": 8,
+   "cite": "Haggai Eran, DCQCN slides, slide 8",
+   "alt": "RoCEv2 as a hardware offloaded transport, go-back-N"
+  },
+  {
+   "id": "hg09",
+   "page": 9,
+   "cite": "Haggai Eran, DCQCN slides, slide 9",
+   "alt": "Lossless network: reasons for packet loss and PFC"
+  },
+  {
+   "id": "hg12",
+   "page": 12,
+   "cite": "Haggai Eran, DCQCN slides, slide 12",
+   "alt": "PFC unfairness with flow direction arrows"
+  },
+  {
+   "id": "hg14",
+   "page": 14,
+   "cite": "Haggai Eran, DCQCN slides, slide 14",
+   "alt": "Victim flow with flow direction arrows"
+  },
+  {
+   "id": "hg22",
+   "page": 22,
+   "cite": "Haggai Eran, DCQCN slides, slide 22",
+   "alt": "RP CNP handling equations"
+  },
+  {
+   "id": "hg24",
+   "page": 24,
+   "cite": "Haggai Eran, DCQCN slides, slide 24",
+   "alt": "RP rate-increase example over time"
+  },
+  {
+   "id": "hg26",
+   "page": 26,
+   "cite": "Haggai Eran, DCQCN slides, slide 26",
+   "alt": "Target rate clamp"
+  },
+  {
+   "id": "hg33",
+   "page": 33,
+   "cite": "Haggai Eran, DCQCN slides, slide 33",
+   "alt": "Programmable congestion control"
+  }
+ ],
+ "slides_pdf": "DCQCN_presentation_NVIDIA.pdf"
+}

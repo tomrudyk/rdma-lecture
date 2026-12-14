@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RDMA, PFC and DCQCN: class screen</title>
+<meta name="description" content="Facilitator screen for the lecture on RDMA, PFC and DCQCN: quotes and figures from the papers, interactive models, and one question per block.">
+<link rel="stylesheet" href="css/lecture.css">
+<script>try { var th = localStorage.getItem('rdma.lecture.theme'); if (th) document.documentElement.setAttribute('data-theme', th); } catch (e) {}</script>
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <p class="block-label" id="block-label">Hook</p>
+    <p class="block-plan" id="block-plan"></p>
+    <span class="top-spacer"></span>
+    <span class="clock" id="clock" title="Elapsed time since you pressed Start" aria-live="off">0:00</span>
+    <button type="button" class="tool" id="btn-clock" aria-pressed="false">Start timer</button>
+    <button type="button" class="tool" id="btn-short" aria-pressed="false" title="Skip optional slides and shorten Block 3">Short version</button>
+    <button type="button" class="tool" id="btn-theme" aria-pressed="false">Dark mode</button>
+    <button type="button" class="tool" id="btn-list" aria-expanded="false" aria-controls="drawer">Slides</button>
+  </div>
+  <div class="progress" id="progress" role="progressbar" aria-label="Progress through the lecture" aria-valuemin="1" aria-valuenow="1"></div>
+</header>
+
+<main id="stage" class="stage" tabindex="-1">
+  <noscript><p>This class screen runs in your browser and needs JavaScript switched on.</p></noscript>
+</main>
+
+<nav class="controls" aria-label="Move through the lecture">
+  <div class="controls-in">
+    <button type="button" class="nav ghost" id="btn-back">← Back</button>
+    <p class="count" id="count" aria-live="polite"></p>
+    <button type="button" class="nav" id="btn-next">Next →</button>
+  </div>
+</nav>
+
+<aside class="drawer" id="drawer" aria-label="All slides" aria-hidden="true">
+  <h2>Slides</h2>
+  <div id="drawer-body"></div>
+</aside>
+
+<script src="js/excerpts.js"></script>
+<script src="js/figures-data.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/widgets.js"></script>
+<script src="js/slides.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
