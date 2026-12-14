@@ -29,7 +29,6 @@
   // Replace all children of a node (null and false are skipped, unlike replaceChildren)
   function set(n) {
     while (n.firstChild) n.removeChild(n.firstChild);
-    n.children && (n.children = []);
     for (var i = 1; i < arguments.length; i++) add(n, arguments[i]);
     return n;
   }
