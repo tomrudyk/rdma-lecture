@@ -264,6 +264,14 @@ window.FIGURES = {
   "w": 1584,
   "h": 851
  },
+ "victim_topo": {
+  "kind": "figure",
+  "src": "assets/figures/victim_topology.png",
+  "cite": "Victim-flow topology (course material, after DCQCN paper Fig. 4), coloured arrows show flow directions",
+  "alt": "Victim-flow topology: spine S1-S2, leaf L1-L4, ToR T1-T4; coloured arrows show the flows of VS to VR, H11-H14 and H31-H32 to R",
+  "w": 1097,
+  "h": 585
+ },
  "hg14": {
   "kind": "slide",
   "src": "assets/slides/hg14.png",

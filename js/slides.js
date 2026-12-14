@@ -126,9 +126,9 @@
     return h('div', null,
       cols('',
         h('div', null,
-          ask('Four senders, three ports, equal PAUSE per port. Who wins? Predict H4’s throughput before we reveal Fig. 3.',
-            h('div', null, p('**H4**, alone on P2. It gets up to **20 Gbps**, and its minimum beats the maximum of H1–H3. P3 and P4 are shared by H1–H3.'), fig('fig03')),
-            { btn: 'Reveal Fig. 3' }),
+          ask('Is this communication fair? All four hosts want the same thing, but H4 gets the highest throughput. Why?',
+            h('div', null, p('**No, it is not fair.** PAUSE shares bandwidth **per port, not per flow**. H4 is alone on P2, so it gets a whole port’s share (up to **20 Gbps**), while H1–H3 split P3 and P4 between them.'), fig('fig03')),
+            { btn: 'Reveal answer and Fig. 3' }),
           quote('n04')),
         fig('hg12', { note: 'Same topology with a direction arrow on every flow (H1–H3 share P3 and P4; H4 owns P2).' })));
   });
@@ -142,8 +142,10 @@
             'Expected **20 Gbps**, got **10**. Adding two senders under T3 drops it to **4.5 Gbps**, with **no shared links** on its path.',
             'Cascading PAUSEs: T4 pauses L3/L4, they pause L1/L2, and T1 pauses *everything* on those uplinks.',
           ]),
+          ask('T4’s buffer overflows, so T4 sends PAUSE. Who gets hurt?',
+            'Everyone sending through the paused ports, **including flows that never touch the congested receiver**. T4 pauses L3/L4, they pause L1/L2, and T1 pauses its uplinks. VS is the **victim**.'),
           quote('q04')),
-        h('div', null, fig('fig04'), fig('hg14'))));
+        h('div', null, fig('victim_topo', { note: 'Purple: H11–H14 to R. Red: VS to VR. Green: H31–H32 to R. The purple and green flows congest T4’s port to R.' }), fig('fig04'))));
   });
 
   S('b2', 'b2-bill', 'The bill, and why more priorities do not fix it', 'Block 2 · 12–22 min', function () {
