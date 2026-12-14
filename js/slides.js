@@ -98,13 +98,13 @@
       cols('wide-left',
         h('div', null,
           pts([
-            'A hardware transport must be **small**. RoCE NICs use **go-back-N**: one lost packet means resending everything after it (Haggai’s slide 8).',
+            'A hardware transport must be **small**. RoCE NICs use **go-back-N**: one lost packet means resending everything after it.',
             'Throughput collapses once the loss rate passes about **0.1%** (paper Fig. 21).',
             'Lossless removes **only congestion loss**. Bit flips, link failures and routing changes still drop packets (Haggai’s slide 9), so the NIC still needs some recovery.',
           ]),
           quote('n15')),
         fig('fig21', { note: 'Normalized throughput vs packet loss rate. It falls fast above 0.1%.' })),
-      cols('', fig('hg08'), fig('hg09')),
+      fig('hg09'),
       say('Ethernet was born lossy. How do we make it hold packets instead of dropping them?'));
   });
 
