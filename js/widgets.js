@@ -235,42 +235,77 @@
     return { el: wrap, destroy: stopMsg };
   }
 
-  /* ---------------- 5. one CNP through the DCQCN loop ---------------- */
+  /* ---------------- 5. the DCQCN loop as a live animation: RP -> CP -> NP -> RP ---------------- */
   function dcqcnLoop() {
-    var steps = [
-      { text: 'The sender NIC (RP) sends data at its current rate R_C. A new flow starts at line rate: there is no slow start.', on: ['rp', 'data'] },
-      { text: 'At the switch (CP) the egress queue passes K_min = 5 KB. Packets are ECN-marked with a probability that grows to P_max = 1% at K_max = 200 KB.', on: ['cp', 'data'] },
-      { text: 'The receiver NIC (NP) sees an ECN-marked packet and sends a CNP back, at most one per 50 µs per flow.', on: ['np'] },
-      { text: 'The CNP travels end to end back to the sender. This is the per-flow signal.', on: ['cnp'] },
-      { text: 'The sender cuts its rate: R_T = R_C, R_C = R_C (1 − α/2), α = (1 − g) α + g.', on: ['rp', 'cnp'] },
-      { text: 'No CNP for 55 µs: α decays. The timer and the byte counter lift R_C back: fast recovery, additive increase, hyper increase.', on: ['rp'] },
-      { text: 'Only if the queue still reaches t_PFC does the switch PAUSE the port one hop back. That is the last resort.', on: ['cp', 'pfc'], sig: true },
-    ];
-    var i = 0, auto = null;
-    var wrap = h('div', { class: 'widget' }), els = {};
-    function node(id, name, sub) { els[id] = h('div', { class: 'lnode' }, h('h4', null, name), h('p', null, sub)); return els[id]; }
-    var loop = h('div', { class: 'loop' },
-      node('rp', 'Sender NIC · RP', 'Reaction Point: cuts and recovers the rate'),
-      node('cp', 'Switch · CP', 'Congestion Point: ECN marks on the egress queue'),
-      node('np', 'Receiver NIC · NP', 'Notification Point: turns marks into CNPs'));
-    function path(id, text) { els[id] = h('div', { class: 'lpath' }, h('span', null, text)); return els[id]; }
-    loop.appendChild(path('data', 'data  →  →  →  RP to CP to NP, at rate R_C'));
-    loop.appendChild(path('cnp', '←  ←  ←  CNP: NP back to RP, end to end, per flow, at most one per 50 µs'));
-    loop.appendChild(path('pfc', '↑  PFC PAUSE: CP to the previous hop, per port and priority, only as a last resort'));
-    var list = h('ol', { class: 'lsteps' }, steps.map(function (s) { return h('li', { class: s.sig ? 'sig' : '' }, s.text); }));
-    function draw() {
-      Object.keys(els).forEach(function (k) { els[k].className = els[k].className.replace(/\s*\b(on|sig)\b/g, ''); });
-      var s = steps[i];
-      s.on.forEach(function (k) { els[k].className += ' on' + (s.sig ? ' sig' : ''); });
-      Array.prototype.forEach.call(list.children, function (li, k) { li.className = (steps[k].sig ? 'sig' : '') + (k === i ? ' on' : ''); });
+    var KMIN = 0.3, X_RP = 10, X_CP = 50, X_NP = 90;
+    var st, timer = null, hold = 0;
+    var lane = h('div', { class: 'anim' });
+    var rateOut = h('b', null, '100%'), rateFill = h('i'), qFill = h('i'), pfcTag = h('span', { class: 'pfcflag' }, 'PAUSE');
+    function node(cls, x, title, sub, extra) { var n = h('div', { class: 'anode ' + cls, style: 'left:' + x + '%' }, h('h4', null, title), h('p', null, sub), extra); return n; }
+    var rp = node('rp', X_RP, 'Sender NIC · RP', 'sets the rate R_C', h('div', { class: 'meter' }, h('span', null, 'rate ', rateOut), h('div', { class: 'bar' }, rateFill)));
+    var cp = node('cp', X_CP, 'Switch · CP', 'marks ECN on the egress queue', h('div', { class: 'meter' }, h('span', null, 'queue'), h('div', { class: 'bar qbarx' }, qFill, h('em', { style: 'left:' + (KMIN * 100) + '%' })), pfcTag));
+    var np = node('np', X_NP, 'Receiver NIC · NP', 'turns a mark into a CNP');
+    lane.appendChild(rp); lane.appendChild(cp); lane.appendChild(np);
+    lane.appendChild(h('div', { class: 'alane data' }, h('span', null, 'data  →')));
+    lane.appendChild(h('div', { class: 'alane back' }, h('span', null, '←  CNP')));
+    var cap = h('p', { class: 'wnote' }, 'Press Play. Blue = data, orange = ECN-marked data, green = CNP.');
+    var legend = h('div', { class: 'wlegend' },
+      h('span', null, h('i', { class: 'sw', style: 'background:var(--blue)' }), 'data packet'),
+      h('span', null, h('i', { class: 'sw', style: 'background:var(--signal)' }), 'ECN-marked packet'),
+      h('span', null, h('i', { class: 'sw', style: 'background:var(--good)' }), 'CNP (one per flow, at most every 50 µs)'));
+    function clearPk() { if (st) st.pk.forEach(function (p) { if (p.el.parentNode) p.el.parentNode.removeChild(p.el); }); }
+    function reset() {
+      clearPk();
+      st = { R: 1, q: 0, spawn: 0, pk: [], sinceRec: 0, npCool: 9, cuts: 0 };
+      hold = 0; say('Press Play. Blue = data, orange = ECN-marked data, green = CNP.'); draw();
     }
-    function stop() { if (auto) { auto.stop(); auto = null; autoBtn.textContent = 'Auto'; } }
-    var autoBtn = btn('Auto', function () { if (auto) { stop(); return; } auto = UI.ticker(function () { i = (i + 1) % steps.length; draw(); }, 2600); auto.start(); autoBtn.textContent = 'Pause'; });
-    wrap.appendChild(h('h3', null, 'One CNP through the loop'));
-    wrap.appendChild(loop); wrap.appendChild(list);
-    wrap.appendChild(h('div', { class: 'wrow' }, btn('◂ Back', function () { stop(); i = (i + steps.length - 1) % steps.length; draw(); }), btn('Next ▸', function () { stop(); i = (i + 1) % steps.length; draw(); }, 'primary'), autoBtn));
-    draw();
-    return { el: wrap, destroy: stop };
+    function say(t) { cap.textContent = t; hold = 2.2; }
+    function addPk(kind, x) {
+      var el = h('div', { class: 'apkt ' + kind, style: 'left:' + x + '%' });
+      lane.appendChild(el); st.pk.push({ kind: kind, x: x, el: el, marked: false });
+    }
+    function drop(p) { if (p.el.parentNode) p.el.parentNode.removeChild(p.el); p.dead = true; }
+    function step(dt) {
+      st.spawn += dt * st.R; st.sinceRec += dt; st.npCool += dt; hold -= dt;
+      if (st.spawn >= 0.5) { st.spawn -= 0.5; addPk('data', X_RP); }
+      st.q = Math.max(0, st.q - 0.14 * dt);
+      st.pk.forEach(function (p) {
+        var old = p.x;
+        if (p.kind === 'cnp') {
+          p.x -= 45 * dt;
+          if (p.x <= X_RP) { drop(p); st.R = Math.max(0.1, st.R * 0.7); st.sinceRec = 0; st.cuts += 1; say('The sender cuts its rate: R_C = R_C · (1 − α/2).'); }
+        } else {
+          p.x += 40 * dt;
+          if (old < X_CP && p.x >= X_CP) {
+            st.q = Math.min(1, st.q + 0.12);
+            if (st.q > KMIN) { p.marked = true; p.el.className = 'apkt data marked'; if (hold <= 0) say('The queue is above K_min: the switch ECN-marks this packet.'); }
+            if (st.q >= 0.98) say('The queue reached t_PFC: PAUSE, the last resort.');
+          }
+          if (p.x >= X_NP) {
+            drop(p);
+            if (p.marked && st.npCool >= 2.5) { st.npCool = 0; addPk('cnp', X_NP); say('The receiver sees the mark and sends a CNP back to the sender.'); }
+          }
+        }
+      });
+      st.pk = st.pk.filter(function (p) { return !p.dead; });
+      if (st.sinceRec >= 2.5 && st.R < 1) { st.R = Math.min(1, st.R + 0.08); st.sinceRec = 0; if (st.R > 0.97) st.R = 1; if (hold <= 0) say('No CNP: the sender recovers its rate step by step.'); }
+      draw();
+    }
+    function draw() {
+      st.pk.forEach(function (p) { p.el.style.left = p.x + '%'; });
+      rateOut.textContent = Math.round(st.R * 100) + '%';
+      rateFill.style.width = Math.round(st.R * 100) + '%';
+      qFill.style.width = Math.round(st.q * 100) + '%';
+      qFill.className = st.q > KMIN ? 'hot' : '';
+      pfcTag.className = 'pfcflag' + (st.q >= 0.98 ? ' on' : '');
+    }
+    var play = btn('Play', function () { if (timer) stop(); else go(); }, 'primary');
+    function go() { timer = UI.ticker(function () { step(0.05); }, 50); timer.start(); play.textContent = 'Pause'; }
+    function stop() { if (timer) { timer.stop(); timer = null; } play.textContent = 'Play'; }
+    var wrap = h('div', { class: 'widget' }, h('h3', null, 'The DCQCN loop, live'), lane, cap, legend,
+      h('div', { class: 'wrow' }, play, btn('Restart', function () { reset(); })));
+    reset();
+    return { el: wrap, destroy: function () { stop(); clearPk(); } };
   }
 
   /* ---------------- 6. the reaction point: rate vs time ---------------- */

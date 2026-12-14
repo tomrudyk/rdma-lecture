@@ -266,3 +266,23 @@ h2.sub { margin: .4rem 0 .7rem; font-family: var(--serif); font-size: 1.3rem; co
 .formula { padding: 1rem 1.4rem; border: 2px solid var(--blue); border-radius: var(--radius-m); background: var(--blue-soft); margin: 0 0 1rem; }
 .formula h3 { margin: 0 0 .4rem; font-family: var(--serif); font-size: 1.15rem; color: var(--ink); }
 .formula p { margin: .25rem 0; font-family: var(--serif); font-size: 1.6rem; color: var(--ink); }
+
+/* ---------- DCQCN loop animation ---------- */
+.anim { position: relative; height: 17rem; margin: .4rem 0 .6rem; }
+.anode { position: absolute; top: 0; transform: translateX(-50%); width: 13.5rem; padding: .5rem .7rem .6rem; border: 2px solid var(--ink); border-radius: var(--radius-m); background: var(--card); text-align: center; z-index: 2; }
+.anode h4 { margin: 0; font-family: var(--serif); font-size: 1.05rem; color: var(--ink); }
+.anode p { margin: 0 0 .3rem; font-size: .85rem; color: var(--muted); }
+.meter { font-size: .85rem; color: var(--ink); font-weight: 600; }
+.meter .bar { height: .7rem; margin-top: .15rem; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--mist); overflow: hidden; position: relative; }
+.meter .bar i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .15s linear; }
+.meter .bar i.hot { background: var(--signal); }
+.meter .bar em { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); }
+.pfcflag { display: none; margin-top: .25rem; padding: 0 .5rem; border-radius: 999px; background: var(--signal); color: #fff; font-size: .75rem; font-weight: 700; }
+.pfcflag.on { display: inline-block; }
+.alane { position: absolute; left: 10%; right: 10%; height: 0; border-top: 2px dashed var(--line); z-index: 1; }
+.alane span { position: absolute; left: 0; top: -1.5rem; font-size: .85rem; color: var(--muted); font-weight: 600; }
+.alane.data { top: 10.6rem; }
+.alane.back { top: 14.4rem; }
+.apkt { position: absolute; width: 1rem; height: 1rem; margin: -.5rem 0 0 -.5rem; border-radius: 50%; background: var(--blue); z-index: 3; top: 10.6rem; }
+.apkt.marked { background: var(--signal); }
+.apkt.cnp { top: 14.4rem; border-radius: 3px; background: var(--good); }

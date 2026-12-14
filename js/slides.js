@@ -261,13 +261,12 @@
 
   S('b5', 'b5-loop', 'The three roles, and one CNP through the loop', 'Block 5 · 38–53 min', function (ctx) {
     return h('div', null,
-      cols('wide-left',
-        widget(ctx, W.dcqcnLoop()),
-        points([
-          '**Switch (CP):** ECN-marks the egress queue.',
-          '**Receiver NIC (NP):** sends a CNP, at most one per 50 µs.',
-          '**Sender NIC (RP):** cuts or raises its rate R_C.',
-        ])),
+      widget(ctx, W.dcqcnLoop()),
+      points([
+        '**Switch (CP):** ECN-marks the egress queue.',
+        '**Receiver NIC (NP):** sends a CNP, at most one per 50 µs.',
+        '**Sender NIC (RP):** cuts or raises its rate R_C.',
+      ], 'row'),
       cols('', fig('fig05'), fig('fig06')));
   });
 
