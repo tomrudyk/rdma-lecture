@@ -149,7 +149,7 @@
           ask('T4’s buffer overflows, so T4 sends PAUSE. Who gets hurt?',
             'Everyone sending through the paused ports, **including flows that never touch the congested receiver**. T4 pauses L3/L4, they pause L1/L2, and T1 pauses its uplinks. VS is the **victim**.'),
           quote('q04')),
-        h('div', null, fig('victim_topo', { note: 'Purple: H11–H14 to R. Red: VS to VR. Green: H31–H32 to R. The purple and green flows congest T4’s port to R.' }), fig('fig04'))));
+        h('div', null, fig('victim_topo', { note: 'Purple: H11–H14 to R. Red: VS to VR. Green: H31–H32 to R. The purple and green flows congest T4’s port to R.' })));
   });
 
   S('b2', 'b2-bill', 'The bill, and why more priorities do not fix it', 'Block 2 · 12–22 min', function () {
