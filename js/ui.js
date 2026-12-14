@@ -40,7 +40,7 @@
     return out;
   }
   function p(str, cls) { return h('p', cls ? { class: cls } : null, t(str)); }
-  function pts(list) { return h('ul', { class: 'pts' }, list.map(function (s) { return h('li', null, t(s)); })); }
+  function pts(list) { return points(list); }
   function lead(str) { return h('p', { class: 'lead' }, t(str)); }
   function say(str) { return h('p', { class: 'say' }, t(str)); }
   function card(title, body, cls) {

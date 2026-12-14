@@ -255,3 +255,7 @@ table.t tr:last-child td { border-bottom: 0; }
 .points.row .point { font-size: 1.15rem; }
 h2.sub { margin: .4rem 0 .7rem; font-family: var(--serif); font-size: 1.3rem; color: var(--ink); }
 .source { margin: 1.6rem 0 0; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
+
+.cols .point, .card .point { font-size: 1.15rem; padding: .7rem 1rem; }
+.card .points { gap: .6rem; margin-bottom: .4rem; }
+.card .point { background: var(--paper); }
