@@ -100,7 +100,7 @@
   function pfcQueue() {
     var TPFC = 16, HEAD = 15, RESUME_AT = 14, LAT = 4, ARR = 2, DRAIN = 1, MAX = TPFC + HEAD;
     var st, auto = null, noHead = false;
-    function fresh() { return { t: 0, level: 0, sending: true, pauseSent: false, pauseCount: 0, resumeCount: 0, dropped: 0, peak: 0, log: '' }; }
+    function fresh() { return { t: 0, level: 0, sending: true, pauseSent: false, pauseCount: 0, resumeCount: 0, dropped: 0, peak: 0, log: '', p0: 0, p0drop: 0 }; }
     st = fresh();
     var wrap = h('div', { class: 'widget' });
     var bar = h('div', { class: 'qbar' });
@@ -110,8 +110,9 @@
     var labels = h('div', { class: 'qlabels' });
     var gap = h('div', { class: 'qgap' }, h('span', null, '2 MTU'));
     var gaprow = h('div', { class: 'qgaprow' }, gap);
-    var p0fill = h('div', { class: 'qfill', style: 'width:45%' }), p0note = h('p', { class: 'wnote' });
-    var p0 = h('div', { class: 'prio0' }, h('p', { class: 'prio' }, 'Priority 0 · lossy (ordinary traffic)'), h('div', { class: 'qbar small' }, p0fill), p0note);
+    var P0CAP = 10;
+    var p0fill = h('div', { class: 'qfill' }), p0note = h('p', { class: 'wnote' });
+    var p0 = h('div', { class: 'prio0' }, h('p', { class: 'prio' }, 'Priority 0 · lossy, ordinary traffic: no PFC, drops when full'), h('div', { class: 'qbar small' }, p0fill), p0note);
     var stats = h('p', { class: 'wnote', 'aria-live': 'polite' });
     var cap = function () { return noHead ? TPFC : MAX; };
     function pct(x) { return (x / MAX * 100) + '%'; }
@@ -132,10 +133,13 @@
       stats.textContent = (st.t === 0 ? 'The ingress queue is empty. Upstream sends 2 packets per step; the switch drains 1. Press Step.' : 'Step ' + st.t + ': ' + st.log) +
         '  [queue ' + st.level + ' pkts · peak ' + st.peak + ' · ' + state + ' · lost ' + st.dropped + ']';
       stats.className = 'wnote' + (st.dropped ? ' sig' : '');
-      p0note.textContent = st.pauseSent && !st.sending ? 'Priority 0 keeps sending: PAUSE names only priority 3. If its own queue fills, it drops.' : 'Priority 0 never pauses: when its queue is full, packets drop.';
+      p0fill.style.width = (st.p0 / P0CAP * 100) + '%';
+      p0fill.className = 'qfill' + (st.p0 >= P0CAP ? ' hot' : '');
+      p0note.textContent = 'Priority 0 queue ' + st.p0 + '/' + P0CAP + ' · dropped ' + st.p0drop + '.  ' + (st.pauseSent && !st.sending ? 'Priority 3 is paused, but priority 0 keeps sending: PAUSE names only priority 3.' : 'It never pauses: when full, it drops packets.');
     }
     function step() {
       st.t += 1; var ev = [];
+      st.p0 += (st.t % 3 === 0 ? 1 : 2); if (st.p0 > P0CAP) { st.p0drop += st.p0 - P0CAP; st.p0 = P0CAP; } st.p0 = Math.max(0, st.p0 - 1);
       if (st.sending) st.level += ARR;
       if (st.level > cap()) { st.dropped += st.level - cap(); st.level = cap(); ev.push('The buffer overflowed: packets lost!'); }
       st.level = Math.max(0, st.level - DRAIN);
