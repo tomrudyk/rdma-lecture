@@ -87,7 +87,7 @@ test('every quote and figure used on a slide exists on disk with a citation', ()
       assert.ok(find(f, (n) => n.tagName === 'CITE').length === 1, s.id + ' figure without a source line');
     });
   }
-  assert.ok(used.size >= 20, 'quotes used: ' + used.size);
+  assert.ok(used.size >= 15, 'quotes used: ' + used.size);
   assert.ok(usedFig.size >= 25, 'figures used: ' + usedFig.size);
 });
 

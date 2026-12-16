@@ -210,15 +210,7 @@
     return h('div', null,
       UI.lead('RoCEv2 keeps InfiniBand’s transport in the NIC and replaces only the layers below it. So Ethernet gets RDMA’s CPU and latency savings, **and inherits IB’s need for a lossless link**.'),
       widget(ctx, W.stacks()),
-      ask('Which layer does RoCEv2 keep from IB?', 'The **IB transport** (BTH header): queue pairs, sequence numbers, ACKs, READ/WRITE/SEND, all in the NIC.'),
-      cols('',
-        card('What each layer does in RoCEv2 (paper Sec. 1)', pts([
-          '**IB transport** stays.',
-          '**UDP** is added for ECMP: switches hash the 5-tuple, so the UDP source port gives flow entropy. Destination port is fixed (4791).',
-          '**IP** replaces IB’s network layer, so packets route across a normal L3 Clos. RoCEv1 had no IP header and stayed inside one L2 domain.',
-          '**Ethernet + PFC** replaces IB’s credit-based link.',
-        ])),
-        quote('q09')));
+      ask('Which layer does RoCEv2 keep from IB?', 'The **IB transport** (BTH header): queue pairs, sequence numbers, ACKs, READ/WRITE/SEND, all in the NIC.'));
   });
 
   S('b4', 'b4-wire', 'RoCEv2 on the wire', 'Block 4 · 30–38 min', function () {
