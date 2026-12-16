@@ -95,6 +95,13 @@
 
   S('b1', 'b1-why', 'Why RDMA wants a lossless network', 'Block 1 · 5–12 min', function () {
     return h('div', null,
+      h('h2', { class: 'sub' }, 'Why we want RDMA lossless'),
+      points([
+        '**Overhead:** PFC pauses cost less than a lossy network that needs reordering buffers and per-packet tracking.',
+        '**Predictable latency:** AI clusters are latency-sensitive, and avoiding loss keeps tail latency predictable.',
+        '**Synchronization:** distributed jobs need packets in order, and retransmission makes ordering hard.',
+      ], 'row'),
+      h('h2', { class: 'sub' }, 'What a loss costs an RDMA NIC'),
       cols('wide-left',
         h('div', null,
           pts([
@@ -103,14 +110,9 @@
             'Lossless removes **only congestion loss**. Bit flips, link failures and routing changes still drop packets, so the NIC still needs some recovery.',
           ]),
           quote('n15')),
-        fig('fig21', { note: 'Normalized throughput vs packet loss rate. It falls fast above 0.1%.' })),
-      h('h2', { class: 'sub' }, 'Why we want RDMA lossless'),
-      points([
-        '**Overhead:** PFC pauses cost less than a lossy network that needs reordering buffers and per-packet tracking.',
-        '**Predictable latency:** AI clusters are latency-sensitive, and avoiding loss keeps tail latency predictable.',
-        '**Synchronization:** distributed jobs need packets in order, and retransmission makes ordering hard.',
-      ], 'row'),
-      fig('hg09'),
+        h('div', null,
+          fig('fig21', { note: 'Normalized throughput vs packet loss rate. It falls fast above 0.1%.' }),
+          fig('hg09'))),
       say('Ethernet was born lossy. How do we make it hold packets instead of dropping them?'));
   });
 
@@ -277,6 +279,7 @@
         ['Network', 'Lossy', 'Lossless (PFC underneath)'],
       ]),
       points([
+        '**RED** (Random Early Detection) is a standard switch feature: it marks a packet with a probability that grows with the queue length, instead of one fixed cut-off.',
         '**DCTCP marks like a step function.** The paper mimics it with K_min = K_max = K and P_max = 1.',
         '**DCQCN marks like a slope (RED-like):** the fuller the queue, the higher the chance a packet is marked, so fast flows get marked more.',
       ]));
@@ -292,6 +295,7 @@
         '**Result 1:** PAUSE frames at the spines fall from over 6 million to about 3,000. PFC becomes a rare backstop.',
         '**Result 2:** 5 pairs without DCQCN perform like 80 pairs with it: **16× more load** on the same fabric.',
         '**Incast:** many senders send to one receiver at the same moment, for example a disk rebuild reading from many servers. It overflows one egress queue.',
+        '**Incast in Fig. 17(b):** without DCQCN the disk-rebuild flows are very uneven, from about 1 to 12 Gbps. With DCQCN they all sit at about 3–4 Gbps, close to the fair share of 4 Gbps (40 Gbps over 10 senders).',
       ]));
   });
 
@@ -309,7 +313,8 @@
     return h('div', null,
       cols('',
         points([
-          '**Multi-bottleneck (parking lot):** RED-like marking only mitigates the bias against the flow that crosses two bottlenecks (Fig. 20).',
+          '**Multi-bottleneck (parking lot):** in Fig. 20(a), flow F2 (H2→R2) crosses two bottlenecks: the T1 uplink it shares with F1, and the T4→R2 port it shares with F3. F1 and F3 cross only one.',
+          '**The problem:** every bottleneck marks packets, so F2 is marked more often and cuts its rate more. With cut-off ECN, F2 gets about 7 Gbps while F1 and F3 get about 27, though the fair share is 20. RED-like marking lifts F2 to about 14 Gbps: better, not solved (Fig. 20b).',
           '**NIC limits:** the ConnectX-3 Pro NIC could generate CNPs for only 10–20 congested flows.',
           '**Deadlock:** the paper argues a Clos network has no cyclic buffer dependency. Paper 2 shows that routing loops can still cause deadlock.',
         ]),
