@@ -286,3 +286,15 @@ h2.sub { margin: .4rem 0 .7rem; font-family: var(--serif); font-size: 1.3rem; co
 .apkt { position: absolute; width: 1rem; height: 1rem; margin: -.5rem 0 0 -.5rem; border-radius: 50%; background: var(--blue); z-index: 3; top: 10.6rem; }
 .apkt.marked { background: var(--signal); }
 .apkt.cnp { top: 14.4rem; border-radius: 3px; background: var(--good); }
+
+/* ---------- PFC widget: priorities and the 2-MTU gap ---------- */
+.prio { margin: .5rem 0 .2rem; font-size: .95rem; font-weight: 700; color: var(--ink); }
+.prio0 { margin-bottom: .6rem; padding-bottom: .5rem; border-bottom: 1px dashed var(--line); }
+.qbar.small { height: 1.4rem; }
+.qgaprow { position: relative; height: 1.6rem; }
+.qgap { position: absolute; top: .2rem; bottom: 0; border: 2px solid var(--ink); border-bottom: 0; border-radius: 4px 4px 0 0; text-align: center; font-size: .8rem; font-weight: 700; color: var(--ink); background: var(--mist); }
+.qgap span { position: absolute; left: 50%; top: -1.15rem; transform: translateX(-50%); white-space: nowrap; }
+.qlabels span.lab-r { transform: none; text-align: right; }
+.qlabels span.lab-p { transform: none; text-align: left; }
+.meter .kl { position: relative; height: 1rem; font-size: .7rem; color: var(--muted); }
+.meter .kl span { position: absolute; top: 0; transform: translateX(-50%); }

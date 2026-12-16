@@ -108,15 +108,21 @@
     var mT = h('div', { class: 'qmark' }), mR = h('div', { class: 'qmark', style: 'border-left-style:dotted;border-left-color:var(--muted)' });
     bar.appendChild(head); bar.appendChild(fill); bar.appendChild(mT); bar.appendChild(mR);
     var labels = h('div', { class: 'qlabels' });
+    var gap = h('div', { class: 'qgap' }, h('span', null, '2 MTU'));
+    var gaprow = h('div', { class: 'qgaprow' }, gap);
+    var p0fill = h('div', { class: 'qfill', style: 'width:45%' }), p0note = h('p', { class: 'wnote' });
+    var p0 = h('div', { class: 'prio0' }, h('p', { class: 'prio' }, 'Priority 0 · lossy (ordinary traffic)'), h('div', { class: 'qbar small' }, p0fill), p0note);
     var stats = h('p', { class: 'wnote', 'aria-live': 'polite' });
     var cap = function () { return noHead ? TPFC : MAX; };
     function pct(x) { return (x / MAX * 100) + '%'; }
     function layout() {
       head.style.left = pct(TPFC); head.style.width = (noHead ? 0 : HEAD / MAX * 100) + '%';
       mT.style.left = pct(TPFC); mR.style.left = pct(RESUME_AT);
-      UI.set(labels, 
-        h('span', { style: 'left:' + pct(RESUME_AT) }, 'RESUME', h('br'), 'at t_PFC − 2 MTU'),
-        h('span', { style: 'left:' + pct(TPFC) + ';color:var(--signal-deep);font-weight:700' }, 'PAUSE', h('br'), 't_PFC = 24.5 KB'),
+      var gx = RESUME_AT / MAX * 100, gw = (TPFC - RESUME_AT) / MAX * 100;
+      gap.style.left = gx + '%'; gap.style.width = gw + '%';
+      UI.set(labels,
+        h('span', { class: 'lab-r', style: 'right:' + (100 - TPFC / MAX * 100 + gw) + '%' }, 'RESUME', h('br'), 'queue ≤ t_PFC − 2 MTU'),
+        h('span', { class: 'lab-p', style: 'left:' + pct(TPFC) + ';color:var(--signal-deep);font-weight:700' }, 'PAUSE', h('br'), 't_PFC = 24.5 KB'),
         noHead ? null : h('span', { style: 'left:' + pct(TPFC + HEAD / 2) }, 'headroom', h('br'), 't_flight = 22.4 KB'));
     }
     function draw() {
@@ -126,6 +132,7 @@
       stats.textContent = (st.t === 0 ? 'The ingress queue is empty. Upstream sends 2 packets per step; the switch drains 1. Press Step.' : 'Step ' + st.t + ': ' + st.log) +
         '  [queue ' + st.level + ' pkts · peak ' + st.peak + ' · ' + state + ' · lost ' + st.dropped + ']';
       stats.className = 'wnote' + (st.dropped ? ' sig' : '');
+      p0note.textContent = st.pauseSent && !st.sending ? 'Priority 0 keeps sending: PAUSE names only priority 3. If its own queue fills, it drops.' : 'Priority 0 never pauses: when its queue is full, packets drop.';
     }
     function step() {
       st.t += 1; var ev = [];
@@ -145,8 +152,10 @@
     var autoBtn = btn('Auto', function () { if (auto) { stop(); return; } auto = UI.ticker(step, 700); auto.start(); autoBtn.textContent = 'Pause'; });
     var cb = h('input', { type: 'checkbox', id: 'nohead' });
     cb.addEventListener('change', function () { noHead = cb.checked; reset(); });
-    wrap.appendChild(h('h3', null, 'One ingress queue (per port, per priority)'));
-    wrap.appendChild(bar); wrap.appendChild(labels); wrap.appendChild(stats);
+    wrap.appendChild(h('h3', null, 'One ingress port, one queue per priority'));
+    wrap.appendChild(p0);
+    wrap.appendChild(h('p', { class: 'prio' }, 'Priority 3 · lossless (RoCE): PFC applies here'));
+    wrap.appendChild(gaprow); wrap.appendChild(bar); wrap.appendChild(labels); wrap.appendChild(stats);
     wrap.appendChild(h('div', { class: 'wrow' }, btn('Step ▸', step, 'primary'), autoBtn, btn('Reset', reset),
       h('label', { class: 'ctrl' }, cb, h('span', null, 'Remove the headroom (cap the queue at t_PFC)'))));
     layout(); draw();
@@ -237,13 +246,13 @@
 
   /* ---------------- 5. the DCQCN loop as a live animation: RP -> CP -> NP -> RP ---------------- */
   function dcqcnLoop() {
-    var KMIN = 0.3, X_RP = 10, X_CP = 50, X_NP = 90;
+    var KMIN = 0.2, KMAX = 0.5, PMAX = 0.7, X_RP = 10, X_CP = 50, X_NP = 90;
     var st, timer = null, hold = 0;
     var lane = h('div', { class: 'anim' });
-    var rateOut = h('b', null, '100%'), rateFill = h('i'), qFill = h('i'), pfcTag = h('span', { class: 'pfcflag' }, 'PAUSE');
+    var probOut = h('b', null, '0%'), rateOut = h('b', null, '100%'), rateFill = h('i'), qFill = h('i'), pfcTag = h('span', { class: 'pfcflag' }, 'PAUSE');
     function node(cls, x, title, sub, extra) { var n = h('div', { class: 'anode ' + cls, style: 'left:' + x + '%' }, h('h4', null, title), h('p', null, sub), extra); return n; }
     var rp = node('rp', X_RP, 'Sender NIC · RP', 'sets the rate R_C', h('div', { class: 'meter' }, h('span', null, 'rate ', rateOut), h('div', { class: 'bar' }, rateFill)));
-    var cp = node('cp', X_CP, 'Switch · CP', 'marks ECN on the egress queue', h('div', { class: 'meter' }, h('span', null, 'queue'), h('div', { class: 'bar qbarx' }, qFill, h('em', { style: 'left:' + (KMIN * 100) + '%' })), pfcTag));
+    var cp = node('cp', X_CP, 'Switch · CP', 'marks ECN on the egress queue', h('div', { class: 'meter' }, h('span', null, 'queue'), h('div', { class: 'bar qbarx' }, qFill, h('em', { style: 'left:' + (KMIN * 100) + '%' }), h('em', { style: 'left:' + (KMAX * 100) + '%' })), h('div', { class: 'kl' }, h('span', { style: 'left:' + (KMIN * 100) + '%' }, 'K_min'), h('span', { style: 'left:' + (KMAX * 100) + '%' }, 'K_max')), h('span', null, 'ECN mark probability: ', probOut), pfcTag));
     var np = node('np', X_NP, 'Receiver NIC · NP', 'turns a mark into a CNP');
     lane.appendChild(rp); lane.appendChild(cp); lane.appendChild(np);
     lane.appendChild(h('div', { class: 'alane data' }, h('span', null, 'data  →')));
@@ -259,6 +268,7 @@
       st = { R: 1, q: 0, spawn: 0, pk: [], sinceRec: 0, npCool: 9, cuts: 0 };
       hold = 0; say('Press Play. Blue = data, orange = ECN-marked data, green = CNP.'); draw();
     }
+    function prob(q) { return q <= KMIN ? 0 : (q > KMAX ? 1 : (q - KMIN) / (KMAX - KMIN) * PMAX); }
     function say(t) { cap.textContent = t; hold = 2.2; }
     function addPk(kind, x) {
       var el = h('div', { class: 'apkt ' + kind, style: 'left:' + x + '%' });
@@ -278,7 +288,7 @@
           p.x += 40 * dt;
           if (old < X_CP && p.x >= X_CP) {
             st.q = Math.min(1, st.q + 0.12);
-            if (st.q > KMIN) { p.marked = true; p.el.className = 'apkt data marked'; if (hold <= 0) say('The queue is above K_min: the switch ECN-marks this packet.'); }
+            if (Math.random() < prob(st.q)) { p.marked = true; p.el.className = 'apkt data marked'; if (hold <= 0) say('The queue is above K_min: the switch ECN-marks this packet with probability p(queue).'); }
             if (st.q >= 0.98) say('The queue reached t_PFC: PAUSE, the last resort.');
           }
           if (p.x >= X_NP) {
@@ -297,6 +307,7 @@
       rateFill.style.width = Math.round(st.R * 100) + '%';
       qFill.style.width = Math.round(st.q * 100) + '%';
       qFill.className = st.q > KMIN ? 'hot' : '';
+      probOut.textContent = Math.round(prob(st.q) * 100) + '%';
       pfcTag.className = 'pfcflag' + (st.q >= 0.98 ? ' on' : '');
     }
     var play = btn('Play', function () { if (timer) stop(); else go(); }, 'primary');

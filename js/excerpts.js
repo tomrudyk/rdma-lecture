@@ -164,5 +164,10 @@ window.QUOTES = {
   "paper": "DCQCN",
   "citation": "Zhu et al., DCQCN, SIGCOMM 2015, Sec. 3.3, p.528 (PDF p.6)",
   "text": "[...] Thus, the NP can typically support CNP generation at required rate for 10-20 congested flows. The current version (ConnectX-4) can generate CNPs at the required rate for over 200 flows."
+ },
+ "n22": {
+  "paper": "DCQCN",
+  "citation": "Zhu et al., DCQCN, SIGCOMM 2015, Sec. 3.1, p.526 (PDF p.4)",
+  "text": "CP Algorithm: The CP algorithm is same as DCTCP. At an egress queue, an arriving packet is ECN-marked if the queue length exceeds a threshold. This is accomplished using RED functionality (Figure 5) supported on all modern switches. To mimic DCTCP, we can set Kmin = Kmax = K, and Pmax = 1. Later, we will see that this is not the optimal setting."
  }
 };

@@ -37,7 +37,7 @@
     ['InfiniBand is lossless by construction; Ethernet by reaction.', 'Credits versus PFC PAUSE.'],
     ['The stack picture explains everything.', 'Where the transport runs, and what sits under it.'],
     ['PFC is necessary but harmful.', 'Unfair, spreads congestion, can deadlock.'],
-    ['DCQCN is DCTCP’s idea moved into the NIC.', 'ECN must fire before PFC.'],
+    ['DCQCN is DCTCP’s idea moved into the NIC.', 'Marks, CNPs, rate cuts.'],
     ['DCQCN is the deployed baseline, not the frontier.', 'Newer schemes refine it.'],
   ];
   function chainList(hl) {
@@ -87,10 +87,10 @@
     return h('div', null,
       UI.lead('The same overload, twice. A lossy network moves the cost of congestion to the **endpoint** (retransmit). A lossless network moves it **backwards into the network** (waiting).'),
       widget(ctx, W.twoHop()),
-      ask('Buffer B is full. In a lossy network, who finds out first that packet 5 is gone?', 'The receiver, by a gap in the sequence numbers. The sender only learns later, from duplicate ACKs or a timeout.'),
-      cols('',
-        card('Lossy', pts(['B’s buffer fills, packet 5 is dropped.', 'The sender resends and the application sees a **latency spike**.', 'TCP was built for this, and its retransmission logic runs on the **CPU**.'])),
-        card('Lossless', pts(['Before B fills, B tells A to stop. Then A tells the sender.', 'Nothing is dropped, but the **waiting spreads hop by hop** toward the source.']))));
+      ask('Why and when would you use a lossless network, and why is the internet lossy?',
+        h('div', null,
+          p('**Why the internet is lossy:** it is best-effort IP across many independent owners. Switches keep small buffers and drop, and TCP recovers the loss end to end. That is cheap and needs no coordination.'),
+          p('**When lossless pays:** inside one owner’s fabric (storage, HPC, AI), where a drop means a retransmission burst and a latency spike.'))));
   });
 
   S('b1', 'b1-why', 'Why RDMA wants a lossless network', 'Block 1 · 5–12 min', function () {
@@ -104,6 +104,12 @@
           ]),
           quote('n15')),
         fig('fig21', { note: 'Normalized throughput vs packet loss rate. It falls fast above 0.1%.' })),
+      h('h2', { class: 'sub' }, 'Why we want RDMA lossless'),
+      points([
+        '**Overhead:** PFC pauses cost less than a lossy network that needs reordering buffers and per-packet tracking.',
+        '**Predictable latency:** AI clusters are latency-sensitive, and avoiding loss keeps tail latency predictable.',
+        '**Synchronization:** distributed jobs need packets in order, and retransmission makes ordering hard.',
+      ], 'row'),
       fig('hg09'),
       say('Ethernet was born lossy. How do we make it hold packets instead of dropping them?'));
   });
@@ -152,21 +158,6 @@
         h('div', null, fig('victim_topo', { note: 'Purple: H11–H14 to R. Red: VS to VR. Green: H31–H32 to R. The purple and green flows congest T4’s port to R.' }))));
   });
 
-  S('b2', 'b2-bill', 'The bill, and why more priorities do not fix it', 'Block 2 · 12–22 min', function () {
-    return h('div', null,
-      table(['Problem', 'Setup', 'Result'], [
-        ['Unfairness (parking lot)', 'H1–H4 send to R; T4 pauses ports P2–P4 equally, but P2 carries only H4', 'H4 gets up to 20 Gbps; its minimum beats H1–H3’s maximum (Fig. 3)'],
-        ['Victim flow', 'VS → VR shares T1 uplinks with an incast to R', 'Expected 20 Gbps, got 10; two senders under T3 → 4.5 Gbps, no shared links (Fig. 4)'],
-        ['Deadlock (paper 2)', 'Paused links form a cycle', 'Throughput goes to zero and stays there after the cause is fixed'],
-      ]),
-      cols('',
-        h('div', null,
-          h('h3', null, 'Why more priorities do not fix it'),
-          pts(['Only **8** classes exist.', 'Flows inside a class still share fate.', 'Commodity switches support about **2** lossless classes (paper 2).'])),
-        quote('n07')),
-      say('InfiniBand has been lossless for 20 years without these PAUSE storms. What does it do differently?'));
-  });
-
   /* ========================== BLOCK 3: INFINIBAND ========================== */
   S('b3', 'b3-credits', 'InfiniBand link layer: credits, not PAUSE', 'Block 3 · 22–30 min', function (ctx) {
     return h('div', null,
@@ -202,7 +193,11 @@
         h('div', null,
           UI.lead('IB needs its own switches, cables and management. In the paper’s words, operators are reluctant to run two separate networks in one datacenter.'),
           quote('n02')),
-        card('So the question becomes', p('Can we keep **IB’s transport** but run it on the **Ethernet and IP network we already own**?'), 'blue')));
+        card('So the question becomes', p('Can we keep **IB’s transport** but run it on the **Ethernet and IP network we already own**?'), 'blue')),
+      points([
+        '**RoCEv2** carries IB’s transport over ordinary Ethernet and IP, so RDMA runs on the network we already have.',
+        '**NIC vs RNIC:** a NIC moves packets and the CPU runs the transport. A **RNIC** (RDMA NIC) runs the IB transport itself: queue pairs, ACKs and retransmission in hardware.',
+      ]));
   });
 
   /* ======================== BLOCK 4: STACKS AND OFFLOAD ======================== */
@@ -255,11 +250,11 @@
     return h('div', null,
       widget(ctx, W.dcqcnLoop()),
       points([
-        '**Switch (CP):** ECN-marks the egress queue.',
-        '**Receiver NIC (NP):** sends a CNP, at most one per 50 µs.',
-        '**Sender NIC (RP):** cuts or raises its rate R_C.',
-      ], 'row'),
-      cols('', fig('fig05'), fig('fig06')));
+        '**K_min and K_max** are two thresholds on the switch’s egress queue. Below K_min nothing is marked.',
+        'The **switch** computes the marking probability from the queue length: 0 below K_min, rising linearly to P_max at K_max, 1 above.',
+        'Each **ECN-marked** packet makes the receiver send a **CNP**, and the sender cuts its rate. A longer queue means more marks, more CNPs and a bigger cut.',
+      ]),
+      cols('', fig('fig05'), quote('n22')));
   });
 
   S('b5', 'b5-rate', 'The rate equations at the sender', 'Block 5 · 38–53 min', function (ctx) {
@@ -277,117 +272,66 @@
       table(['', 'DCTCP (2010)', 'DCQCN (2015)'], [
         ['Controls', 'Window W', 'Rate R_C'],
         ['Cut', 'W × (1 − α/2)', 'R_C × (1 − α/2)'],
-        ['Switch marking', 'Step above K', 'RED-like: K_min 5 KB, K_max 200 KB, P_max 1%'],
+        ['Switch marking', 'Step: nothing below K, everything above', 'Slope: 0 below K_min, linear to P_max at K_max, then 1'],
         ['Runs in', 'Host OS (CPU)', 'NIC hardware'],
         ['Network', 'Lossy', 'Lossless (PFC underneath)'],
       ]),
-      fig('fig13', { note: 'Fig. 13(c): RED-ECN; (d): RED-ECN plus the timer fix.' }));
-  });
-
-  S('b5', 'b5-ecn-pfc', 'ECN must fire before PFC', 'Block 5 · 38–53 min', function (ctx) {
-    return h('div', null,
-      eq('', ['t_PFC  >  n × t_ECN']),
-      widget(ctx, W.thresholds()),
       points([
-        'Static t_PFC = 24.47 KB  →  t_ECN < **0.85 KB**: less than one packet.',
-        'Dynamic t_PFC (β = 8)  →  t_ECN < **21.75 KB**: feasible.',
-      ]),
-      quote('q07'));
-  });
-
-  S('b5', 'b5-params', 'Deployed parameters', 'Block 5 · 38–53 min', function () {
-    return h('div', null,
-      points(['Timer 55 µs  ·  byte counter 10 MB  ·  K_max 200 KB  ·  K_min 5 KB  ·  P_max 1%  ·  g = 1/256'], 'row'),
-      cols('', fig('fig14'), fig('fig10')),
-      points(['PFC is the **fast, blunt** loop. DCQCN is the **slow, precise** loop that keeps PFC from firing.']),
-      quote('n10'));
+        '**DCTCP marks like a step function.** The paper mimics it with K_min = K_max = K and P_max = 1.',
+        '**DCQCN marks like a slope (RED-like):** the fuller the queue, the higher the chance a packet is marked, so fast flows get marked more.',
+      ]));
   });
 
   /* ============================ BLOCK 6: RESULTS ============================ */
-  S('b6', 'b6-four', 'Four headline results', 'Block 6 · 53–62 min', function () {
-    return h('div', null,
-      table(['#', 'Result', 'Figure'], [
-        ['1', 'PAUSE frames at the spines: over 6 million without DCQCN, about 3,000 with', 'Fig. 15'],
-        ['2', 'Same performance at 80 pairs with DCQCN as at 5 pairs without: **16× more load**', 'Fig. 17'],
-        ['3', 'Incast 10th percentile at degree 10: 1.12 Gbps without, 3.43 Gbps with (ideal 4)', 'Fig. 16(d)'],
-        ['4', 'Without PFC, DCQCN’s incast 10th percentile is zero: it complements PFC', 'Fig. 18'],
-      ]),
-      ask('Which of the four would a cloud CFO care about most?', 'Result 2. Sixteen times more load on the same fabric is revenue.'));
-  });
-
   S('b6', 'b6-pause-load', 'Results 1 and 2: PAUSE becomes rare, load goes up 16×', 'Block 6 · 53–62 min', function () {
     return h('div', null,
       cols('',
         fig('fig15', { note: 'Total PAUSE messages at S1 and S2 (log scale).' }),
-        fig('fig17', { note: '5 pairs without DCQCN match 80 pairs with it.' })));
+        fig('fig17', { note: '5 pairs without DCQCN match 80 pairs with it.' })),
+      points([
+        '**Result 1:** PAUSE frames at the spines fall from over 6 million to about 3,000. PFC becomes a rare backstop.',
+        '**Result 2:** 5 pairs without DCQCN perform like 80 pairs with it: **16× more load** on the same fabric.',
+        '**Incast:** many senders send to one receiver at the same moment, for example a disk rebuild reading from many servers. It overflows one egress queue.',
+      ]));
   });
 
   S('b6', 'b6-tails', 'Result 3: fair tails under incast', 'Block 6 · 53–62 min', function () {
     return h('div', null,
       fig('fig16', { note: 'Median and 10th-percentile throughput of user flows (a, b) and incast flows (c, d).' }),
+      points([
+        '**Result 3:** incast 10th percentile at degree 10: 1.12 Gbps without DCQCN, 3.43 Gbps with it (ideal 4).',
+        '**This is the fairness that was missing in PFC** (the H4 vs H1–H3 unfairness in Block 2).',
+      ]),
       ask('In Fig. 16(c) the incast median looks lower with DCQCN. Why?', 'Without DCQCN some flows grab more than their share, which lifts the median while the tail starves. With DCQCN, median and 10th percentile are nearly equal.'));
   });
 
-  S('b6', 'b6-complement', 'Result 4 and the supporting results', 'Block 6 · 53–62 min', function () {
-    return h('div', null,
-      cols('',
-        fig('fig18', { note: '10th-percentile throughput, 8:1 incast.' }),
-        fig('fig19', { note: 'Queue length CDF, 20:1 incast.' })),
-      points([
-        'Queue, 95th percentile: **76.6 KB** with DCQCN vs **162.9 KB** with DCTCP.',
-        'Unfairness and the victim flow are fixed (Fig. 8, Fig. 9).',
-      ]),
-      cols('', fig('fig08'), fig('fig09')),
-      quote('n13'));
-  });
-
-  S('b6', 'b6-limits', 'Honest limits', 'Block 6 · 53–62 min', function () {
+  S('b6', 'b6-limits', 'Limitations', 'Block 6 · 53–62 min', function () {
     return h('div', null,
       cols('',
         points([
-          '**Multi-bottleneck:** only mitigated (Fig. 20).',
-          '**Loss:** go-back-N collapses above 0.1% (Fig. 21).',
-          '**Deadlock:** the claim in Sec. 7 is overturned by paper 2.',
+          '**Multi-bottleneck (parking lot):** RED-like marking only mitigates the bias against the flow that crosses two bottlenecks (Fig. 20).',
+          '**NIC limits:** the ConnectX-3 Pro NIC could generate CNPs for only 10–20 congested flows.',
+          '**Deadlock:** the paper argues a Clos network has no cyclic buffer dependency. Paper 2 shows that routing loops can still cause deadlock.',
         ]),
         fig('fig20')),
       quote('n16'));
   });
 
   /* ============================= BLOCK 7: TODAY ============================= */
-  S('b7', 'b7-deployed', 'Still deployed at scale', 'Block 7 · 62–68 min', function () {
-    return h('div', null,
-      cols('wide-left',
-        points([
-          '**ACM SIGCOMM Test of Time award**, listed for 2025.',
-          'Azure: **70%** of traffic RDMA in 2023, about **85%** by late 2025.',
-          'Still DCQCN plus PFC.',
-        ]),
-        fig('hg03')),
-      source('ACM SIGCOMM award page; Haggai Eran’s slide 3 (NSDI 2023); Azure blog, January 2026.'));
-  });
-
   S('b7', 'b7-short', 'Where it falls short, and what replaced it', 'Block 7 · 62–68 min', function () {
     return h('div', null,
-      cols('wide-left',
-        h('div', null,
-          table(['Who', 'What replaced DCQCN'], [
-            ['Meta, 2024', 'Congestion handled in the collective library'],
-            ['NVIDIA Spectrum-X', 'Switch telemetry and adaptive routing'],
-            ['HPCC, 2019', 'In-band telemetry (INT)'],
-            ['Ultra Ethernet, 2025', 'New transport: delay, ECN and receiver credits'],
-          ]),
-          points(['AI traffic: few, huge, synchronized flows. A one-bit ECN signal tunes poorly.'])),
-        fig('hg33')),
-      source('Links are on the Sources slide.'));
-  });
-
-  S('b7', 'b7-sota', 'Is DCQCN state of the art?', 'Block 7 · 62–68 min', function () {
-    return h('div', null,
-      ask('Is DCQCN state of the art?', '**State of the art in deployment, and the baseline every new scheme beats, but no longer the research frontier.**'),
+      table(['Who', 'What they did', 'Signal'], [
+        ['Meta, SIGCOMM 2024', 'Tried DCQCN for AI training, then moved congestion control into the collective library', 'Application-level scheduling'],
+        ['NVIDIA Spectrum-X', 'Calls DCQCN hard to tune for synchronized AI bursts; uses switch telemetry and adaptive routing', 'In-network telemetry'],
+        ['HPCC, Alibaba, 2019', 'Up to 95% shorter flow completion times than DCQCN and TIMELY', 'In-band telemetry (INT)'],
+        ['Ultra Ethernet 1.0, 2025', 'New transport: delay + ECN + packet trimming (NSCC) and receiver credits (RCCC)', 'Delay, ECN, credits'],
+      ]),
       points([
-        'Left behind: a **fast blunt loop** plus a **slow precise loop**, in the NIC.',
-        'Made for RoCEv2: IP ECN bits and the CNP.',
-      ]));
+        'AI traffic has few, huge, synchronized flows, and a one-bit ECN signal tunes poorly.',
+        'DCQCN left behind a **fast blunt loop** plus a **slow precise loop**, in the NIC. It was made for RoCEv2: IP ECN bits and the CNP.',
+      ]),
+      ask('Is DCQCN state of the art?', '**State of the art in deployment, and the baseline every new scheme beats, but no longer the research frontier.**'),
+      source('Links are on the Sources slide.'));
   });
 
   /* ================================ WRAP ================================ */
