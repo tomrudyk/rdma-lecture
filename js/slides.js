@@ -101,7 +101,7 @@
         '**Predictable latency:** AI clusters are latency-sensitive, and avoiding loss keeps tail latency predictable.',
         '**Synchronization:** distributed jobs need packets in order, and retransmission makes ordering hard.',
       ], 'row'),
-      h('h2', { class: 'sub' }, 'What a loss costs an RDMA NIC'),
+      h('h2', { class: 'sub' }, 'What packet loss costs RDMA'),
       cols('wide-left',
         h('div', null,
           pts([
