@@ -267,7 +267,7 @@
         eq('No CNP for 55 µs', ['α = (1 − g) · α', 'Fast recovery:  R_C = (R_T + R_C) / 2', 'Additive increase:  R_T = R_T + R_AI'])),
       points(['g = 1/256,   R_AI = 40 Mbps,   F = 5 fast-recovery steps'], 'row'),
       fig('fig07'));
-  });
+  }, { hidden: true });
 
   S('b5', 'b5-vs-dctcp', 'DCQCN vs DCTCP', 'Block 5 · 38–53 min', function () {
     return h('div', null,
@@ -301,11 +301,14 @@
 
   S('b6', 'b6-tails', 'Result 3: fair tails under incast', 'Block 6 · 53–62 min', function () {
     return h('div', null,
-      fig('fig16', { note: 'Median and 10th-percentile throughput of user flows (a, b) and incast flows (c, d).' }),
+      fig('fig16', { note: 'Median and 10th-percentile throughput of user flows (a, b) and incast flows (c, d), as the incast degree grows from 2 to 10.' }),
       points([
-        '**Result 3:** incast 10th percentile at degree 10: 1.12 Gbps without DCQCN, 3.43 Gbps with it (ideal 4).',
-        '**This is the fairness that was missing in PFC** (the H4 vs H1–H3 unfairness in Block 2).',
-      ]),
+        '**(a) User flows, median:** without DCQCN it falls from about 20 Gbps to about 2, because PAUSEs from the incast hit unrelated flows. With DCQCN it stays high, about 11–19.',
+        '**(b) User flows, 10th percentile:** the unluckiest flows drop below 1 Gbps without DCQCN. With DCQCN they keep about 7–10 Gbps.',
+        '**(c) Incast flows, median:** both fall as more senders share one link (the fair share at degree 10 is 4 Gbps). DCQCN looks slightly lower at some degrees.',
+        '**(d) Incast flows, 10th percentile:** DCQCN is higher from degree 4 on. At degree 10: 3.43 Gbps with it vs 1.12 without (ideal 4).',
+      ], 'grid2'),
+      points(['**This is the fairness that was missing in PFC** (the H4 vs H1–H3 unfairness in Block 2).']),
       ask('In Fig. 16(c) the incast median looks lower with DCQCN. Why?', 'Without DCQCN some flows grab more than their share, which lifts the median while the tail starves. With DCQCN, median and 10th percentile are nearly equal.'));
   });
 
@@ -314,12 +317,13 @@
       cols('',
         points([
           '**Multi-bottleneck (parking lot):** in Fig. 20(a), flow F2 (H2→R2) crosses two bottlenecks: the T1 uplink it shares with F1, and the T4→R2 port it shares with F3. F1 and F3 cross only one.',
-          '**The problem:** every bottleneck marks packets, so F2 is marked more often and cuts its rate more. With cut-off ECN, F2 gets about 7 Gbps while F1 and F3 get about 27, though the fair share is 20. RED-like marking lifts F2 to about 14 Gbps: better, not solved (Fig. 20b).',
-          '**NIC limits:** the ConnectX-3 Pro NIC could generate CNPs for only 10–20 congested flows.',
+          '**The problem:** F2 is marked at both bottlenecks, so it cuts its rate more. With cut-off ECN, F2 gets about 7 Gbps while F1 and F3 get about 27, though the fair share is 20.',
+          '**The point:** RED-like marking lifts F2 to about 14 Gbps. It **mitigates** the unfairness but **does not solve it completely** (Fig. 20b).',
+          '**NIC limit:** the receiver NIC must send a CNP for each marked flow, at most every 50 µs. At 40 Gbps that is about 166 packets per 50 µs. The ConnectX-3 Pro generates a CNP only every 1–5 µs overall, enough for about **10–20 congested flows**. The newer ConnectX-4 handles over 200.',
           '**Deadlock:** the paper argues a Clos network has no cyclic buffer dependency. Paper 2 shows that routing loops can still cause deadlock.',
         ]),
-        fig('fig20')),
-      quote('n16'));
+        h('div', null, fig('fig20'), quote('n23'))),
+      cols('', quote('n21'), quote('n16')));
   });
 
   /* ============================= BLOCK 7: TODAY ============================= */

@@ -298,3 +298,7 @@ h2.sub { margin: .4rem 0 .7rem; font-family: var(--serif); font-size: 1.3rem; co
 .qlabels span.lab-p { transform: none; text-align: left; }
 .meter .kl { position: relative; height: 1rem; font-size: .7rem; color: var(--muted); }
 .meter .kl span { position: absolute; top: 0; transform: translateX(-50%); }
+
+.points.grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 62rem) { .points.grid2 { grid-template-columns: 1fr; } }
+.points.grid2 .point { font-size: 1.15rem; }

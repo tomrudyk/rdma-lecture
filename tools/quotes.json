@@ -371,5 +371,16 @@
   "citation": "Zhu et al., DCQCN, SIGCOMM 2015, Sec. 3.1, p.526 (PDF p.4)",
   "text": "CP Algorithm: The CP algorithm is same as DCTCP. At an egress queue, an arriving packet is ECN-marked if the queue length exceeds a threshold. This is accomplished using RED functionality (Figure 5) supported on all modern switches. To mimic DCTCP, we can set Kmin = Kmax = K, and Pmax = 1. Later, we will see that this is not the optimal setting.",
   "cut_after": "optimal setting."
+ },
+ {
+  "id": "n23",
+  "pdf": "Congestion Control for Large-Scale RDMA.pdf",
+  "page": 11,
+  "start": "However, with common congestion",
+  "end": "Table 14).",
+  "paper": "DCQCN",
+  "citation": "Zhu et al., DCQCN, SIGCOMM 2015, Sec. 7, p.533 (PDF p.11)",
+  "text": "[...] throughput of 20Gbps. However, with common congestion control protocols like DCTCP, the flow with two bottleneck gets lower throughput because it has higher probability of getting congestion signal. DCQCN, if used with DCTCP-like \"cut-off\" marking (Kmin = Kmax, Pmax = 1, see Figure 5) has the same problem. The problem can be mitigated (but not completely solved) using a less abrupt, RED-like marking scheme (see parameters in Table 14).",
+  "cut_after": "Table 14)."
  }
 ]

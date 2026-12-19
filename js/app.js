@@ -7,6 +7,7 @@
     // Active slides (short version drops `long` slides and optional blocks), plus planned start/end minute per block.
     var active = slides.filter(function (s) {
       var b = blocks.filter(function (x) { return x.id === s.block; })[0];
+      if (s.hidden) return false;
       if (short && (s.long || (b && b.optional))) return false;
       return true;
     });
@@ -110,7 +111,7 @@
   function buildDrawer() {
     var body = $('drawer-body'); UI.set(body);
     L.BLOCKS.forEach(function (b) {
-      var slides = L.SLIDES.filter(function (s) { return s.block === b.id; });
+      var slides = L.SLIDES.filter(function (s) { return s.block === b.id && !s.hidden; });
       if (!slides.length) return;
       var m = short && b.shortMinutes != null ? b.shortMinutes : b.minutes;
       body.appendChild(h('h3', null, b.label + ' · ' + m + ' min' + (b.optional ? ' (optional)' : '')));
