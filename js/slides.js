@@ -313,7 +313,6 @@
         '**(d) Incast flows, 10th percentile:** DCQCN is higher from degree 4 on. At degree 10: 3.43 Gbps with it vs 1.12 without (ideal 4).',
       ], 'grid2'),
       points([
-        '**This is the fairness that was missing in PFC** (the H4 vs H1–H3 unfairness in Block 2).',
         'In one word, for user flows: **isolation**. The incast no longer drags down unrelated traffic.',
         'In one word, for incast flows: **fairness**. They share the link evenly and the tail comes up.',
       ]),
