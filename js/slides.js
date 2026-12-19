@@ -302,13 +302,18 @@
   S('b6', 'b6-tails', 'Result 3: fair tails under incast', 'Block 6 · 53–62 min', function () {
     return h('div', null,
       fig('fig16', { note: 'Median and 10th-percentile throughput of user flows (a, b) and incast flows (c, d), as the incast degree grows from 2 to 10.' }),
+      points(['**What “10th percentile” means:** 10% of the flows get less than this value. It shows the unluckiest flows (the tail), not the average, so a higher bar means fewer starved flows.']),
       points([
         '**(a) User flows, median:** without DCQCN it falls from about 20 Gbps to about 2, because PAUSEs from the incast hit unrelated flows. With DCQCN it stays high, about 11–19.',
         '**(b) User flows, 10th percentile:** the unluckiest flows drop below 1 Gbps without DCQCN. With DCQCN they keep about 7–10 Gbps.',
-        '**(c) Incast flows, median:** both fall as more senders share one link (the fair share at degree 10 is 4 Gbps). DCQCN looks slightly lower at some degrees.',
+        '**(c) Incast flows, median:** both fall as more senders share one link (the fair share at degree 10 is 4 Gbps). Without DCQCN the median looks better at degrees 6–10, but this is misleading: some flows grab more than their fair share and lift the median while others starve, as (d) shows.',
         '**(d) Incast flows, 10th percentile:** DCQCN is higher from degree 4 on. At degree 10: 3.43 Gbps with it vs 1.12 without (ideal 4).',
       ], 'grid2'),
-      points(['**This is the fairness that was missing in PFC** (the H4 vs H1–H3 unfairness in Block 2).']),
+      points([
+        '**This is the fairness that was missing in PFC** (the H4 vs H1–H3 unfairness in Block 2).',
+        'In one word, for user flows: **isolation**. The incast no longer drags down unrelated traffic.',
+        'In one word, for incast flows: **fairness**. They share the link evenly and the tail comes up.',
+      ]),
       ask('In Fig. 16(c) the incast median looks lower with DCQCN. Why?', 'Without DCQCN some flows grab more than their share, which lifts the median while the tail starves. With DCQCN, median and 10th percentile are nearly equal.'));
   });
 
