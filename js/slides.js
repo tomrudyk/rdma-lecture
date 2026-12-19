@@ -309,7 +309,7 @@
       points([
         '**(a) User flows, median:** without DCQCN it falls from about 20 Gbps to about 2, because PAUSEs from the incast hit unrelated flows. With DCQCN it stays high, about 11–19.',
         '**(b) User flows, 10th percentile:** the unluckiest flows drop below 1 Gbps without DCQCN. With DCQCN they keep about 7–10 Gbps.',
-        '**(c) Incast flows, median:** both fall as more senders share one link (the fair share at degree 10 is 4 Gbps). Without DCQCN the median looks better at degrees 6–10, but this is misleading: some flows grab more than their fair share and lift the median while others starve, as (d) shows.',
+        '**(c) Incast flows, median:** both fall as more senders share one link (the fair share at degree 10 is 4 Gbps). Without DCQCN the median looks better at degrees 6–10.',
         '**(d) Incast flows, 10th percentile:** DCQCN is higher from degree 4 on. At degree 10: 3.43 Gbps with it vs 1.12 without (ideal 4).',
       ], 'grid2'),
       points([
